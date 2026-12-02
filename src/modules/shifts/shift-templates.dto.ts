@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsInt,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -20,6 +21,10 @@ const TIME_MESSAGE = "Vaqt HH:mm formatida bo'lishi kerak";
 export class CreateShiftTemplateDto {
   @IsUUID()
   departmentId: string;
+
+  @IsOptional()
+  @IsIn(["DOCTOR", "HAMSHIRA", "SANITARKA"])
+  staffRole?: string;
 
   @IsString()
   @MaxLength(64)
@@ -54,6 +59,10 @@ export class CreateShiftTemplateDto {
 }
 
 export class UpdateShiftTemplateDto {
+  @IsOptional()
+  @IsIn(["DOCTOR", "HAMSHIRA", "SANITARKA"])
+  staffRole?: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(64)

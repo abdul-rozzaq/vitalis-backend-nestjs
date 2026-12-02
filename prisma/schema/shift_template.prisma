@@ -8,6 +8,7 @@ model ShiftTemplate {
   startTime       String   @db.VarChar(5)
   /// startTime dan kichik yoki teng bo'lsa — smena ertasi kunga o'tadi
   endTime         String   @db.VarChar(5)
+  staffRole       String?
   requiredDoctors Int      @default(1)
   requiredNurses  Int      @default(1)
   /// Hafta kunlari [1=Dushanba .. 7=Yakshanba]. Bo'sh massiv = har kuni.

@@ -3,6 +3,7 @@ model Shift {
   departmentId    String
   startAt         DateTime // to'liq timestamp (smena boshlanishi)
   endAt           DateTime // to'liq timestamp (tugash — ertasi kun bo'lishi mumkin)
+  requiredSanitars Int @default(0)
   requiredDoctors Int                @default(1)
   requiredNurses  Int                @default(1)
   note            String?            @db.VarChar(500)

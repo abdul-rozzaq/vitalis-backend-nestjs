@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { clinicDateTimeUTC, clinicDayOfWeek, clinicDayUTC } from "../../common/clinic-time";
 import { UserRole, WorkType } from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -24,7 +24,7 @@ export class FixedSchedulesService {
   async getForUser(userId: string) {
     return this.prisma.fixedWorkSchedule.findUnique({
       where: { userId },
-      include: { department: { select: { id: true, name: true } } },
+      include: { hours: true, department: { select: { id: true, name: true } } },
     });
   }
 
@@ -40,14 +40,13 @@ export class FixedSchedulesService {
     const dept = await this.prisma.department.findUnique({ where: { id: dto.departmentId }, select: { id: true } });
     if (!dept) throw new NotFoundException("Bo'lim topilmadi");
 
-    if (dto.startTime === dto.endTime) {
-      throw new BadRequestException("Boshlanish va tugash vaqti bir xil bo'lmasligi kerak");
-    }
+
 
     const [schedule] = await this.prisma.$transaction([
       this.prisma.fixedWorkSchedule.upsert({
         where: { userId },
         create: {
+          hours: { create: dto.hours ?? [] },
           userId,
           departmentId: dto.departmentId,
           startTime: dto.startTime,
@@ -56,13 +55,14 @@ export class FixedSchedulesService {
           isActive: dto.isActive ?? true,
         },
         update: {
+          hours: { deleteMany: {}, create: dto.hours ?? [] },
           departmentId: dto.departmentId,
           startTime: dto.startTime,
           endTime: dto.endTime,
           daysOfWeek: dto.daysOfWeek ?? [],
           isActive: dto.isActive ?? true,
         },
-        include: { department: { select: { id: true, name: true } } },
+        include: { hours: true, department: { select: { id: true, name: true } } },
       }),
       this.prisma.user.update({ where: { id: userId }, data: { workType: WorkType.FIXED } }),
     ]);
@@ -103,10 +103,13 @@ export class FixedSchedulesService {
       // `remove()` dan chetlab o'tib), jadval yozuvi hali isActive bo'lib
       // qolgan taqdirda ham generatsiya to'xtaydi.
       where: { isActive: true, user: { workType: WorkType.FIXED } },
-      include: { user: { select: { id: true, role: true } } },
+      include: { hours: true, user: { select: { id: true, role: true } } },
     });
 
-    const applicable = schedules.filter((s) => s.daysOfWeek.length === 0 || s.daysOfWeek.includes(dow));
+    const applicable = schedules.filter((s) => s.daysOfWeek.length === 0 || s.daysOfWeek.includes(dow)).map((s) => {
+      const hours = s.hours.find((h) => h.day === dow);
+      return hours ? { ...s, startTime: hours.startTime, endTime: hours.endTime } : s;
+    });
     if (!applicable.length) return { shiftsEnsured: 0, staffEnsured: 0 };
 
     const groups = new Map<string, typeof applicable>();
@@ -135,6 +138,7 @@ export class FixedSchedulesService {
             departmentId: first.departmentId,
             startAt,
             endAt,
+            requiredSanitars: group.filter(s => s.user.role === UserRole.SANITARKA).length,
             requiredDoctors: Math.max(requiredDoctors, 0),
             requiredNurses: Math.max(requiredNurses, 0),
             note: "Belgilangan ish vaqti (avtomatik)",

@@ -144,10 +144,12 @@ export class CasesService {
 
       const assignment = await this.prisma.assignment.findUnique({
         where: { id: dto.assignmentId },
-        include: { department: true },
+        include: { department: true, user: { select: { role: true } } },
       });
 
       if (!assignment) throw new AppException("Assignment not found", 404);
+
+      if (assignment.user.role !== RoleName.DOCTOR) throw new AppException("Shifokorni tanlang", 400);
 
       const appointment = await this.prisma.appointment.create({
         data: {

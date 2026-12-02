@@ -2,6 +2,7 @@ import { clinicDateTimeUTC, clinicDayOfWeek, clinicDayUTC, parseClinicTime } fro
 
 /** Generatsiya uchun kerakli shablon maydonlari (Prisma modelining qismi). */
 export interface GeneratorTemplate {
+  staffRole?: string | null;
   id: string;
   name: string;
   startTime: string;
@@ -15,6 +16,7 @@ export interface GeneratorTemplate {
 export interface PlannedShift {
   templateId: string;
   templateName: string;
+  requiredSanitars: number;
   startAt: Date;
   endAt: Date;
   requiredDoctors: number;
@@ -79,11 +81,25 @@ export function planShifts(
         templateName: template.name,
         startAt: clinicDateTimeUTC(day, template.startTime),
         endAt: clinicDateTimeUTC(day, template.endTime, crossesMidnight(template) ? 1 : 0),
-        requiredDoctors: template.requiredDoctors,
-        requiredNurses: template.requiredNurses,
+        requiredDoctors: template.staffRole ? Number(template.staffRole === "DOCTOR") : template.requiredDoctors,
+        requiredNurses: template.staffRole ? Number(template.staffRole === "HAMSHIRA") : template.requiredNurses,
+        requiredSanitars: Number(template.staffRole === "SANITARKA"),
       });
     }
   }
 
-  return planned.sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+  const grouped = new Map<string, PlannedShift>();
+  for (const shift of planned) {
+    const key = shift.startAt.toISOString() + "/" + shift.endAt.toISOString();
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.requiredDoctors += shift.requiredDoctors;
+      existing.requiredNurses += shift.requiredNurses;
+      existing.requiredSanitars += shift.requiredSanitars;
+      existing.templateName = (existing.templateName + ", " + shift.templateName).slice(0, 500);
+    } else {
+      grouped.set(key, shift);
+    }
+  }
+  return Array.from(grouped.values()).sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
 }
