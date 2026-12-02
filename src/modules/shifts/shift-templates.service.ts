@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { crossesMidnight } from "./shift-generator";
 import { CreateShiftTemplateDto, ShiftTemplatesQueryDto, UpdateShiftTemplateDto } from "./shift-templates.dto";
@@ -34,11 +34,11 @@ export class ShiftTemplatesService {
       select: { id: true },
     });
     if (!dept) throw new NotFoundException("Bo'lim topilmadi");
-    this.assertNonZeroDuration(dto.startTime, dto.endTime);
 
     const template = await this.prisma.shiftTemplate.create({
       data: {
         departmentId: dto.departmentId,
+        staffRole: dto.staffRole,
         name: dto.name,
         startTime: dto.startTime,
         endTime: dto.endTime,
@@ -55,11 +55,11 @@ export class ShiftTemplatesService {
     const existing = await this.prisma.shiftTemplate.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException("Shablon topilmadi");
 
-    this.assertNonZeroDuration(dto.startTime ?? existing.startTime, dto.endTime ?? existing.endTime);
 
     const template = await this.prisma.shiftTemplate.update({
       where: { id },
       data: {
+        staffRole: dto.staffRole,
         name: dto.name,
         startTime: dto.startTime,
         endTime: dto.endTime,
@@ -78,16 +78,6 @@ export class ShiftTemplatesService {
     if (!existing) throw new NotFoundException("Shablon topilmadi");
     await this.prisma.shiftTemplate.delete({ where: { id } });
     return { message: "Shablon o'chirildi" };
-  }
-
-  /**
-   * Bir xil boshlanish va tugash vaqti 24 soatlik smena degani emas, balki
-   * odatda xato — shuning uchun taqiqlanadi.
-   */
-  private assertNonZeroDuration(startTime: string, endTime: string) {
-    if (startTime === endTime) {
-      throw new BadRequestException("Boshlanish va tugash vaqti bir xil bo'lmasligi kerak");
-    }
   }
 
   /** UI uchun: smena yarim tundan o'tadimi. */

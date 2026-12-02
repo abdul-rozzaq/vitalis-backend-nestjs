@@ -52,6 +52,7 @@ type ShiftWithStaff = {
   startAt: Date;
   endAt: Date;
   requiredDoctors: number;
+  requiredSanitars: number;
   requiredNurses: number;
   staff: { role: UserRole }[];
   attendanceRecords: {
@@ -107,6 +108,8 @@ function withStaffing<T extends ShiftWithStaff>(shift: T, now: Date = new Date()
     staffing: {
       requiredDoctors: shift.requiredDoctors,
       assignedDoctors,
+      requiredSanitars: shift.requiredSanitars,
+      assignedSanitars: shift.staff.filter(s => s.role === UserRole.SANITARKA).length,
       requiredNurses: shift.requiredNurses,
       assignedNurses,
     },
@@ -189,6 +192,7 @@ export class ShiftsService {
         startAt: start,
         endAt: end,
         requiredDoctors: dto.requiredDoctors ?? 1,
+        requiredSanitars: dto.requiredSanitars,
         requiredNurses: dto.requiredNurses ?? 1,
         note: dto.note,
         staff: staff.length ? { create: staff.map((s) => ({ userId: s.userId, role: s.role })) } : undefined,
@@ -219,6 +223,7 @@ export class ShiftsService {
         startAt: dto.startAt ? start : undefined,
         endAt: dto.endAt ? end : undefined,
         requiredDoctors: dto.requiredDoctors,
+        requiredSanitars: dto.requiredSanitars,
         requiredNurses: dto.requiredNurses,
         note: dto.note,
         status: dto.status,
@@ -308,6 +313,7 @@ export class ShiftsService {
         startAt: p.startAt,
         endAt: p.endAt,
         requiredDoctors: p.requiredDoctors,
+        requiredSanitars: p.requiredSanitars,
         requiredNurses: p.requiredNurses,
         // Shablon nomi saqlanadi — board kartasi va ommaviy biriktirish
         // matritsasi smenani shu nom bilan ko'rsatadi. `VarChar(500)`,

@@ -36,17 +36,19 @@ export class AppointmentsService {
     return this.repository.retrieve(id, userId, isDoctor);
   }
 
+  private async requireDoctor(id: string) {
+    const assignment = await this.prisma.assignment.findUnique({
+      where: { id },
+      select: { user: { select: { role: true } } },
+    });
+    if (!assignment) throw new AppException("Assignment not found", 404);
+    if (assignment.user.role !== "DOCTOR") throw new AppException("Shifokorni tanlang", 400);
+  }
+
   async create(data: CreateAppointmentDto) {
     const appointmentDate = new Date(data.dateTime);
 
-    const assignment = await this.prisma.assignment.findUnique({
-      where: { id: data.assignmentId },
-      include: { department: true },
-    });
-
-    if (!assignment) {
-      throw new AppException("Assignment not found", 404);
-    }
+    await this.requireDoctor(data.assignmentId);
 
     // Bemorning mavjud ACTIVE case'ini topish
     let patientCase = await this.prisma.patientCase.findFirst({
@@ -94,6 +96,7 @@ export class AppointmentsService {
   }
 
   async update(id: string, data: UpdateAppointmentDto) {
+    if (data.assignmentId) await this.requireDoctor(data.assignmentId);
     const updateData: any = {
       ...(data.dateTime && { dateTime: new Date(data.dateTime) }),
       ...(data.conclusion !== undefined && { conclusion: data.conclusion }),

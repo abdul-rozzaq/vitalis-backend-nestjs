@@ -12,6 +12,7 @@ model FixedWorkSchedule {
   endTime      String   @db.VarChar(5)
   /// Hafta kunlari [1=Dushanba .. 7=Yakshanba]. Bo'sh massiv = har kuni.
   daysOfWeek   Int[]
+  hours        FixedScheduleHours[]
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -21,4 +22,14 @@ model FixedWorkSchedule {
 
   @@index([departmentId, isActive])
   @@map("fixed_work_schedules")
+}
+
+model FixedScheduleHours {
+  scheduleId String
+  day Int
+  startTime String @db.VarChar(5)
+  endTime String @db.VarChar(5)
+  schedule FixedWorkSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  @@id([scheduleId, day])
+  @@map("fixed_schedule_hours")
 }

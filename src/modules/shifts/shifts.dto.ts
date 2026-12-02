@@ -55,6 +55,12 @@ export class CreateShiftDto {
   requiredNurses?: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(50)
+  requiredSanitars?: number;
+
+  @IsOptional()
   @IsString()
   @MaxLength(500)
   note?: string;
@@ -91,6 +97,12 @@ export class UpdateShiftDto {
   @Min(0)
   @Max(50)
   requiredNurses?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(50)
+  requiredSanitars?: number;
 
   @IsOptional()
   @IsString()

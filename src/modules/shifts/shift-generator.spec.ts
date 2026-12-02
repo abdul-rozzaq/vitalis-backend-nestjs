@@ -152,3 +152,15 @@ describe("planShifts", () => {
     assert.equal(planShifts([sundayOnly], "2026-09-01", "2026-09-05").length, 0);
   });
 });
+
+it("bir vaqtdagi uch lavozim uchun 24 soatlik navbatchilikni rejalaydi", () => {
+  const templates = ["DOCTOR", "HAMSHIRA", "SANITARKA"].map(staffRole => ({
+    ...morning, id: staffRole, staffRole, startTime: "08:00", endTime: "08:00",
+  }));
+  const shifts = planShifts(templates, "2026-12-31", "2026-12-31");
+  assert.equal(shifts.length, 1);
+  const [shift] = shifts;
+  assert.equal(shift.startAt.toISOString(), "2026-12-31T03:00:00.000Z");
+  assert.equal(shift.endAt.toISOString(), "2027-01-01T03:00:00.000Z");
+  assert.deepEqual([shift.requiredDoctors, shift.requiredNurses, shift.requiredSanitars], [1, 1, 1]);
+});
