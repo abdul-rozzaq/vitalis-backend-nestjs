@@ -79,7 +79,7 @@ export class CasesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findByPatientId(patientId: string, userId: string, isDoctor: boolean) {
-    return this.prisma.patientCase.findMany({
+    const cases = await this.prisma.patientCase.findMany({
       where: {
         patientId,
         // ...(isDoctor ? doctorWhere(userId) : {}),
@@ -87,6 +87,10 @@ export class CasesRepository {
       include: CASE_INCLUDE,
       orderBy: { openedAt: "desc" },
     });
+    const appointmentIds = cases.flatMap((patientCase) => patientCase.steps.flatMap((step) => step.appointmentId ? [step.appointmentId] : []));
+    const invoices = appointmentIds.length ? await this.prisma.invoice.findMany({ where: { sourceType: "APPOINTMENT", sourceId: { in: appointmentIds } }, include: { items: true } }) : [];
+    const invoiceByAppointment = new Map(invoices.map((invoice) => [invoice.sourceId, invoice]));
+    return cases.map((patientCase) => ({ ...patientCase, steps: patientCase.steps.map((step) => ({ ...step, paymentStatus: step.appointmentId ? (invoiceByAppointment.get(step.appointmentId)?.status === "PAID" ? "PAID" : invoiceByAppointment.has(step.appointmentId) ? "UNPAID" : null) : null })) }));
   }
 
   async findById(id: string, userId: string, isDoctor: boolean) {
