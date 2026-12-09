@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import QRCode from "qrcode";
+import { CLINIC_TZ } from "../../common/clinic-time";
 import { PrescriptionPrintDocument } from "./prescription-print.mapper";
 import { renderPrescriptionPrintTemplate } from "./prescription-print.template";
 import { UpsertPrescriptionDto } from "./prescriptions.dto";
@@ -8,10 +9,10 @@ import { PrescriptionsRepository } from "./prescriptions.repository";
 type PrescriptionForPrint = Awaited<ReturnType<PrescriptionsRepository["findByIdForPrint"]>>;
 
 const mealRelationLabels = {
-  BEFORE_MEAL: "Before meal",
-  AFTER_MEAL: "After meal",
-  WITH_MEAL: "With meal",
-  AT_SPECIFIC_TIME: "At specific time",
+  BEFORE_MEAL: "Ovqatdan oldin",
+  AFTER_MEAL: "Ovqatdan keyin",
+  WITH_MEAL: "Ovqat bilan",
+  AT_SPECIFIC_TIME: "Belgilangan vaqtda",
 } as const;
 
 @Injectable()
@@ -49,16 +50,20 @@ export class PrescriptionsService {
       .replace(/'/g, "&#39;");
   }
 
-  private formatPrintDate(value: Date | string | null | undefined, locale = "en-GB"): string {
+  /** DD.MM.YYYY, klinika vaqt mintaqasida */
+  private formatPrintDate(value: Date | string | null | undefined): string {
     if (!value) return "";
     const date = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(date.getTime())) return "";
 
-    return new Intl.DateTimeFormat(locale, {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: CLINIC_TZ,
       year: "numeric",
-      month: "short",
+      month: "2-digit",
       day: "2-digit",
-    }).format(date);
+    }).formatToParts(date);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    return `${get("day")}.${get("month")}.${get("year")}`;
   }
 
   private formatDuration(startDate: Date, endDate: Date): string {
@@ -67,8 +72,7 @@ export class PrescriptionsService {
     const dayMs = 1000 * 60 * 60 * 24;
     const diff = Math.max(0, Math.round((end.getTime() - start.getTime()) / dayMs) + 1);
 
-    if (diff <= 1) return "1 day";
-    return `${diff} days`;
+    return `${Math.max(diff, 1)} kun`;
   }
 
   private buildPrintableDocument(prescription: NonNullable<PrescriptionForPrint>, verifyBaseUrl: string): Omit<PrescriptionPrintDocument, "qrCodeDataUrl"> {
@@ -107,7 +111,7 @@ export class PrescriptionsService {
         return {
           drugName: this.sanitizePrintableContent(item.medicine.name),
           dosage: this.sanitizePrintableContent(item.dosage),
-          frequency: `${item.frequency}x / day`,
+          frequency: `Kuniga ${item.frequency} mahal`,
           duration: `${this.formatPrintDate(item.startDate)} - ${this.formatPrintDate(item.endDate)} (${this.formatDuration(item.startDate, item.endDate)})`,
           instructions: this.sanitizePrintableContent(instructions),
         };
@@ -119,7 +123,7 @@ export class PrescriptionsService {
     const prescription = await this.repository.findByIdForPrint(id);
 
     if (!prescription) {
-      throw new NotFoundException("Prescription not found");
+      throw new NotFoundException("Retsept topilmadi");
     }
 
     const verifyBaseUrl = process.env.PRESCRIPTION_VERIFY_BASE_URL || `${process.env.FRONTEND_BASE_URL || "http://localhost:3000"}/verify/prescriptions`;

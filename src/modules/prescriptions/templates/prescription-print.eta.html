@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-document-type="medical-prescription">
+<html lang="uz" data-document-type="medical-prescription">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prescription <%= it.document.metadata.prescriptionId %></title>
+    <title>Retsept <%= it.document.metadata.prescriptionId %></title>
     <style>
       :root {
         --text: #0f172a;
@@ -277,13 +277,13 @@
   <body>
     <main class="sheet">
       <div class="non-printable">
-        <button class="print-btn" onclick="window.print()">Print</button>
+        <button class="print-btn" onclick="window.print()">Chop etish</button>
       </div>
 
       <header class="header">
         <div class="brand">
           <% if (it.document.clinic.logoUrl) { %>
-          <img src="<%= it.document.clinic.logoUrl %>" alt="Clinic logo" class="logo" />
+          <img src="<%= it.document.clinic.logoUrl %>" alt="Klinika logotipi" class="logo" />
           <% } %>
           <div>
             <h1 class="title"><%= it.document.clinic.name %></h1>
@@ -291,10 +291,10 @@
           </div>
         </div>
         <div class="meta">
-          <h2>Medical Prescription</h2>
+          <h2>Retsept</h2>
           <p><strong>ID:</strong> <%= it.document.metadata.prescriptionId %></p>
           <p>
-            <strong>Date:</strong>
+            <strong>Sana:</strong>
             <time datetime="<%= it.document.metadata.issueDateIso %>"><%= it.document.metadata.issueDate %></time>
           </p>
         </div>
@@ -302,35 +302,35 @@
 
       <section class="summary-grid">
         <article class="summary-card">
-          <p class="summary-label">Patient</p>
+          <p class="summary-label">Bemor</p>
           <p class="summary-value"><%= it.document.patient.fullName || "—" %></p>
         </article>
         <article class="summary-card">
-          <p class="summary-label">Doctor</p>
+          <p class="summary-label">Shifokor</p>
           <p class="summary-value"><%= it.document.doctor.fullName || "—" %></p>
         </article>
         <article class="summary-card">
-          <p class="summary-label">Department</p>
+          <p class="summary-label">Bo‘lim</p>
           <p class="summary-value"><%= it.document.doctor.specialization || "—" %></p>
         </article>
       </section>
 
       <section class="medications">
-        <table aria-label="Prescription medications">
+        <table aria-label="Retseptdagi dorilar">
           <thead>
             <tr>
               <th>#</th>
-              <th>Drug Name</th>
-              <th>Dosage</th>
-              <th>Frequency</th>
-              <th>Duration</th>
-              <th>Instructions / Notes</th>
+              <th>Dori nomi</th>
+              <th>Doza</th>
+              <th>Qabul soni</th>
+              <th>Muddati</th>
+              <th>Ko‘rsatma / Izoh</th>
             </tr>
           </thead>
           <tbody>
             <% if (it.document.medications.length === 0) { %>
             <tr>
-              <td colspan="6">No medications listed.</td>
+              <td colspan="6">Dorilar ko‘rsatilmagan.</td>
             </tr>
             <% } else { %> <% it.document.medications.forEach((item, index) => { %>
             <tr>
@@ -348,12 +348,12 @@
 
       <% if (it.document.diagnosis) { %>
       <section class="notes">
-        <h3>Diagnosis</h3>
+        <h3>Tashxis</h3>
         <p><%= it.document.diagnosis %></p>
       </section>
       <% } %> <% if (it.document.notes) { %>
       <section class="notes">
-        <h3>Additional Notes</h3>
+        <h3>Qo‘shimcha izohlar</h3>
         <p><%= it.document.notes %></p>
       </section>
       <% } %>
@@ -361,17 +361,17 @@
       <footer class="footer">
         <div class="signatures">
           <div class="signature-box">
-            <div class="signature-title">Doctor Signature</div>
+            <div class="signature-title">Shifokor imzosi</div>
             <div class="signature-line"><%= it.document.doctor.signaturePlaceholder %></div>
           </div>
           <div class="signature-box">
-            <div class="signature-title">Clinic Stamp</div>
+            <div class="signature-title">Klinika muhri</div>
             <div class="signature-line">______________________________</div>
           </div>
         </div>
 
         <div class="qr">
-          <img src="<%= it.document.qrCodeDataUrl %>" alt="Prescription verification QR" />
+          <img src="<%= it.document.qrCodeDataUrl %>" alt="Retseptni tekshirish QR kodi" />
           <p><%= it.document.metadata.verificationUrl %></p>
         </div>
       </footer>
