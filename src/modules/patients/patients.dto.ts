@@ -1,4 +1,8 @@
-import { IsString, IsOptional, MaxLength, IsEnum, IsDateString, IsUUID, Matches } from "class-validator";
+import { IsString, IsNotEmpty, IsOptional, MaxLength, IsEnum, IsDateString, IsUUID, Matches } from "class-validator";
+
+// O'zbek raqami (+998 va 9 raqam) yoki istalgan boshqa davlatning xalqaro (E.164) raqami
+export const PATIENT_PHONE_REGEX = /^\+(998\d{9}|(?!998)[1-9]\d{6,14})$/;
+const PHONE_MESSAGE = "Telefon raqam xalqaro formatda bo'lishi kerak (masalan: +998901234567 yoki +77011234567)";
 
 export enum Gender {
   MALE = "male",
@@ -34,7 +38,7 @@ export class CreatePatientDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(15)
+  @Matches(PATIENT_PHONE_REGEX, { message: PHONE_MESSAGE })
   phone_number?: string | null;
 
   @IsEnum(Gender)
@@ -77,6 +81,17 @@ export class CreatePatientDto {
   @IsOptional()
   @IsUUID()
   districtId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  country?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  city?: string | null;
 }
 
 export class UpdatePatientDto {
@@ -92,7 +107,7 @@ export class UpdatePatientDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(15)
+  @Matches(PATIENT_PHONE_REGEX, { message: PHONE_MESSAGE })
   phone_number?: string | null;
 
   @IsOptional()
@@ -138,4 +153,15 @@ export class UpdatePatientDto {
   @IsOptional()
   @IsUUID()
   districtId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  country?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  city?: string | null;
 }

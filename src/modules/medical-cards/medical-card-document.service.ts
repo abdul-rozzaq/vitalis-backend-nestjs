@@ -43,6 +43,8 @@ interface MedicalCard003Data {
     blood_type?: string | null;
     pinfl?: string | null;
     address?: string | null;
+    country?: string | null;
+    city?: string | null;
     district?: { name: string; region?: { name: string } | null } | null;
   };
 }
@@ -89,7 +91,7 @@ export class MedicalCardDocumentService {
   async generate(card: MedicalCard003Data): Promise<Buffer> {
     const patient = card.patient;
     const fullName = `${patient.last_name} ${patient.first_name}`;
-    const location = [patient.district?.region?.name, patient.district?.name].filter(Boolean).join(", ");
+    const location = [patient.country, patient.city, patient.district?.region?.name, patient.district?.name].filter(Boolean).join(", ");
     const dailyNotes: DailyNote[] = Array.isArray(card.dailyNotes) ? (card.dailyNotes as DailyNote[]) : [];
 
     const doc = new Document({

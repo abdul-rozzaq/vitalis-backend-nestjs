@@ -2,6 +2,16 @@ import { Injectable } from "@nestjs/common";
 import { Prisma } from "../../generated/prisma/client";
 import { PatientsRepository } from "./patients.repository";
 
+type PatientLocation = { districtId?: string | null; country?: string | null; city?: string | null };
+
+// Bemor yo O'zbekiston tumaniga, yo chet el davlatiga tegishli — ikkalasi birga saqlanmaydi
+export function normalizeLocation<T extends object>(data: T): T & PatientLocation {
+  const { country, districtId } = data as PatientLocation;
+  if (country) return { ...data, districtId: null };
+  if (districtId || country === null) return { ...data, country: null, city: null };
+  return data;
+}
+
 @Injectable()
 export class PatientsService {
   constructor(private readonly repository: PatientsRepository) {}
@@ -25,11 +35,11 @@ export class PatientsService {
   }
 
   async create(data: Prisma.PatientCreateInput) {
-    return this.repository.create(data);
+    return this.repository.create(normalizeLocation(data));
   }
 
   async update(id: string, data: Prisma.PatientUpdateInput) {
-    return this.repository.update(id, data);
+    return this.repository.update(id, normalizeLocation(data));
   }
 
   async delete(id: string) {
