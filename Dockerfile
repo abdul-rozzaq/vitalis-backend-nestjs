@@ -1,4 +1,4 @@
-FROM node:24-alpine AS builder
+FROM public.ecr.aws/docker/library/node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ RUN npx prisma generate && npm run build
 
 
 
-FROM node:24-alpine
+FROM public.ecr.aws/docker/library/node:24-alpine
 
 WORKDIR /app
 
