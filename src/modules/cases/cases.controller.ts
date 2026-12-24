@@ -23,11 +23,12 @@ export class CasesController {
   }
 
   // "To'lov jurnali" sahifasi uchun — bemordan qat'iy nazar, klinika
-  // bo'yicha filtrga mos case'lar ro'yxati.
-  @Roles(RoleName.ADMIN, RoleName.KASSIR, RoleName.HISOBCHI, RoleName.DIREKTOR)
+  // bo'yicha filtrga mos case'lar ro'yxati. DOCTOR ham ko'radi, lekin
+  // summalar service darajasida yashiriladi.
+  @Roles(RoleName.ADMIN, RoleName.KASSIR, RoleName.HISOBCHI, RoleName.DIREKTOR, RoleName.DOCTOR)
   @Get()
-  findAll(@Query("billingMode") billingMode?: CaseBillingMode, @Query("status") status?: CaseStatus) {
-    return this.service.findAll({ billingMode, status });
+  findAll(@Query("billingMode") billingMode?: CaseBillingMode, @Query("status") status?: CaseStatus, @CurrentUser() user?: JwtPayload) {
+    return this.service.findAll({ billingMode, status }, user);
   }
 
   @Get(":id")

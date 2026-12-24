@@ -21,6 +21,7 @@ model User {
   diagnosticAssignments DiagnosticAssignment[]
   invoicePayments      InvoicePayment[]       @relation("InvoicePaymentCreatedBy")
   invoicesCreated      Invoice[]              @relation("InvoiceCreatedBy")
+  invoiceItemsEntered  InvoiceItem[]
   labAssignments       LaboratoryAssignment[]
   performedLabItems    LabOrderItem[]         @relation("LabOrderItemPerformedBy")
   procedureOrders      ProcedureOrder[]

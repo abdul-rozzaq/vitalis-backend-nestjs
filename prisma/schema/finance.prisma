@@ -102,6 +102,8 @@ model InvoiceItem {
   sourceId    String?
   createdAt   DateTime              @default(now())
   invoice     Invoice               @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  createdById String?
+  createdBy   User?                 @relation(fields: [createdById], references: [id])
   journalItemId String?
   journalItem InvoiceItem?          @relation("JournalAllocations", fields: [journalItemId], references: [id], onDelete: Restrict)
   allocations InvoiceItem[]         @relation("JournalAllocations")
