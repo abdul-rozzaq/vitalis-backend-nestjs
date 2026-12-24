@@ -17,15 +17,21 @@ import { CasesRepository, STEP_INCLUDE } from "./cases.repository";
 /**
  * Shifokor jurnalni ko'radi va unga xizmat qo'sha oladi, lekin umumiy/to'langan/
  * qoldiq summalarni ko'rmaydi. Yakka xizmat narxi (unitPrice/totalPrice) qoladi —
- * shifokor xizmat qo'shganda narxni o'zi kiritadi.
+ * shifokor xizmat qo'shganda narxni o'zi kiritadi. `myTotal` — shifokorning o'zi
+ * jurnalga kiritgan xizmatlar summasi (boshqalar kiritgan summalar hisobga olinmaydi).
  */
-function hideJournalTotals<T extends { items: Array<Record<string, unknown>> }>(journal: T) {
+function hideJournalTotals<T extends { items: Array<Record<string, unknown>> }>(journal: T, userId: string) {
   const hiddenKeys = ["totalAmount", "paidCash", "paidBonus", "billedAmount", "unbilledAmount", "unpaidAmount", "issuedInvoices"];
-  const hiddenItemKeys = ["billedAmount", "remainingAmount", "paidAmount", "isPaid"];
+  const hiddenItemKeys = ["billedAmount", "remainingAmount", "paidAmount", "isPaid", "createdById"];
   const strip = (obj: Record<string, unknown>, keys: string[]) =>
     Object.fromEntries(Object.entries(obj).filter(([key]) => !keys.includes(key)));
+  const myTotal = journal.items.reduce(
+    (sum, item) => (item.createdById === userId ? sum.add(new Prisma.Decimal(item.totalPrice as never)) : sum),
+    new Prisma.Decimal(0),
+  );
   return {
     ...strip(journal as Record<string, unknown>, hiddenKeys),
+    myTotal,
     items: journal.items.map((item) => strip(item, hiddenItemKeys)),
   };
 }
@@ -49,14 +55,18 @@ export class CasesService {
    * orqali bog'lanmagani uchun (faqat sourceType+sourceId) ikkinchi
    * so'rov bilan qo'lda birlashtiriladi.
    */
-  async findAll(filters: { billingMode?: CaseBillingMode; status?: CaseStatus }) {
+  async findAll(filters: { billingMode?: CaseBillingMode; status?: CaseStatus }, user?: JwtPayload) {
     const cases = await this.repo.findAll(filters);
     if (cases.length === 0) return [];
 
     const invoices = await this.invoiceService.getJournals(cases.map(c => c.id));
     const invoiceByCaseId = new Map(invoices.map((inv) => [inv.sourceId, inv]));
+    const hideTotals = user?.role === RoleName.DOCTOR;
 
-    return cases.map((c) => ({ ...c, invoice: invoiceByCaseId.get(c.id) ?? null }));
+    return cases.map((c) => {
+      const invoice = invoiceByCaseId.get(c.id) ?? null;
+      return { ...c, invoice: invoice && hideTotals ? hideJournalTotals(invoice, user!.userId) : invoice };
+    });
   }
 
   async findById(id: string, user: JwtPayload) {
@@ -650,7 +660,7 @@ export class CasesService {
   async getJournals(patientId: string, user: JwtPayload) {
     const cases = await this.findByPatientId(patientId, user);
     const journals = await this.invoiceService.getJournals(cases.map(c => c.id));
-    return user.role === RoleName.DOCTOR ? journals.map(hideJournalTotals) : journals;
+    return user.role === RoleName.DOCTOR ? journals.map((j) => hideJournalTotals(j, user.userId)) : journals;
   }
 
   async issueJournalInvoices(caseId: string, dto: IssueJournalInvoicesDto, user: JwtPayload) {

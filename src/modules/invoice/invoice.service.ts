@@ -469,6 +469,7 @@ export class InvoiceService {
       sourceId: item.sourceId,
       dateFrom: item.dateFrom,
       dateTo: item.dateTo,
+      createdById: params.createdById,
     }));
     const addedTotal = itemsData.reduce((sum, i) => sum.add(i.totalPrice), new Prisma.Decimal(0));
 
@@ -515,6 +516,7 @@ export class InvoiceService {
       sourceId?: string;
       dateFrom?: Date;
       dateTo?: Date;
+      createdById?: string;
     }>,
     addedTotal: Prisma.Decimal,
   ) {
