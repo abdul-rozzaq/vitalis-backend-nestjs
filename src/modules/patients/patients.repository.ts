@@ -57,7 +57,7 @@ async list(userId: string, isDoctor: boolean, search?: string, excludeOccupied?:
     const patient = await this.prisma.patient.findFirst({
       where: {
         id,
-        ...(isDoctor ? { appointments: { some: { assignment: { userId } } } } : {}),
+        // Shifokor boshqa bo'lim bemorining jurnalini ochganda "topilmadi" bo'lmasligi uchun cheklanmagan.
         deletedAt: null,
       },
       include: { district: { include: { region: true } }, source: true },
