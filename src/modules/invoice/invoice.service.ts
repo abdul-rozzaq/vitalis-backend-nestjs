@@ -537,7 +537,10 @@ export class InvoiceService {
       include: {
         items: {
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-          include: { allocations: { select: { totalPrice: true, invoice: { select: { status: true, totalAmount: true, paidCash: true, paidBonus: true } } } } },
+          include: {
+            allocations: { select: { totalPrice: true, invoice: { select: { status: true, totalAmount: true, paidCash: true, paidBonus: true } } } },
+            createdBy: { select: { id: true, first_name: true, last_name: true } },
+          },
         },
         issuedInvoices: { orderBy: { createdAt: 'desc' }, include: INVOICE_INCLUDE },
       },

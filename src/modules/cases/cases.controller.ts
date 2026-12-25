@@ -62,7 +62,7 @@ export class CasesController {
     return this.service.deleteCase(id, user);
   }
 
-  @Roles(RoleName.ADMIN, RoleName.DOCTOR)
+  @Roles(RoleName.ADMIN, RoleName.KASSIR)
   @Patch(":id/close")
   closeCase(@Param("id") id: string, @Body("status") status: "COMPLETED" | "CANCELLED", @CurrentUser() user: JwtPayload) {
     return this.service.closeCase(id, status ?? "COMPLETED", user);
