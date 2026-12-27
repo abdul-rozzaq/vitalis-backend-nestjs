@@ -31,7 +31,7 @@ export class PatientsController {
     return this.patientsService.retrieve(id, user.userId, user.role === RoleName.DOCTOR);
   }
 
-  @Roles(RoleName.ADMIN, RoleName.KASSIR)
+  @Roles(RoleName.ADMIN, RoleName.KASSIR, RoleName.LABARANT)
   @Post()
   create(@Body() dto: CreatePatientDto) {
     return this.patientsService.create(dto as any);

@@ -20,19 +20,19 @@ export class LabResultTemplatesController {
   }
 
   @Post()
-  @Roles(RoleName.ADMIN, RoleName.DIREKTOR)
+  @Roles(RoleName.ADMIN, RoleName.DIREKTOR, RoleName.LABARANT)
   create(@Body() dto: CreateLabResultTemplateDto) {
     return this.service.create(dto);
   }
 
   @Patch(":id")
-  @Roles(RoleName.ADMIN, RoleName.DIREKTOR)
+  @Roles(RoleName.ADMIN, RoleName.DIREKTOR, RoleName.LABARANT)
   update(@Param("id") id: string, @Body() dto: UpdateLabResultTemplateDto) {
     return this.service.update(id, dto);
   }
 
   @Delete(":id")
-  @Roles(RoleName.ADMIN, RoleName.DIREKTOR)
+  @Roles(RoleName.ADMIN, RoleName.DIREKTOR, RoleName.LABARANT)
   remove(@Param("id") id: string) {
     return this.service.delete(id);
   }
