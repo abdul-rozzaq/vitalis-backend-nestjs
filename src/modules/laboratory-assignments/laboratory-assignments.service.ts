@@ -1,14 +1,10 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateLaboratoryAssignmentDto, UpdateLaboratoryAssignmentDto } from "./laboratory-assignments.dto";
 import { LaboratoryAssignmentsRepository } from "./laboratory-assignments.repository";
 
 @Injectable()
 export class LaboratoryAssignmentsService {
-  constructor(
-    private readonly repo: LaboratoryAssignmentsRepository,
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly repo: LaboratoryAssignmentsRepository) {}
 
   findAll(filters: { laboratoryId?: string; userId?: string; isActive?: boolean }) {
     return this.repo.findAll(filters);
@@ -21,11 +17,11 @@ export class LaboratoryAssignmentsService {
   }
 
   async create(dto: CreateLaboratoryAssignmentDto) {
-    const existing = await this.prisma.laboratoryAssignment.findUnique({
-      where: { userId_laboratoryId: { userId: dto.userId, laboratoryId: dto.laboratoryId } },
-    });
-    if (existing) throw new ConflictException("Assignment already exists");
-    return this.repo.create(dto);
+    const laboratoryIds = [...new Set(dto.laboratoryIds)];
+    const result = await this.repo.createMany(
+      laboratoryIds.map((laboratoryId) => ({ userId: dto.userId, laboratoryId, isActive: dto.isActive })),
+    );
+    return { assigned: result.count, requested: laboratoryIds.length };
   }
 
   async update(id: string, dto: UpdateLaboratoryAssignmentDto) {

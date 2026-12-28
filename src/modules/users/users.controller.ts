@@ -4,7 +4,7 @@ import { RoleName } from "../../common/enums/role-name.enum";
 import { CreateUserDto, UpdateUserDto } from "./users.dto";
 import { UsersService } from "./users.service";
 
-@Roles(RoleName.ADMIN, RoleName.DIREKTOR)
+@Roles(RoleName.ADMIN, RoleName.DIREKTOR, RoleName.LABARANT)
 @Controller("users")
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

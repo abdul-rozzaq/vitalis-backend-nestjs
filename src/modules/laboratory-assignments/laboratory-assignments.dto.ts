@@ -1,11 +1,12 @@
-import { IsBoolean, IsOptional, IsUUID } from "class-validator";
+import { ArrayMinSize, IsBoolean, IsOptional, IsUUID } from "class-validator";
 
 export class CreateLaboratoryAssignmentDto {
   @IsUUID()
   userId: string;
 
-  @IsUUID()
-  laboratoryId: string;
+  @IsUUID("4", { each: true })
+  @ArrayMinSize(1)
+  laboratoryIds: string[];
 
   @IsOptional()
   @IsBoolean()

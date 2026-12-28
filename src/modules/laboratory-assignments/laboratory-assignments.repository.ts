@@ -26,8 +26,8 @@ export class LaboratoryAssignmentsRepository {
     return this.prisma.laboratoryAssignment.findUnique({ where: { id }, include: INCLUDE });
   }
 
-  create(data: { userId: string; laboratoryId: string; isActive?: boolean }) {
-    return this.prisma.laboratoryAssignment.create({ data, include: INCLUDE });
+  createMany(data: { userId: string; laboratoryId: string; isActive?: boolean }[]) {
+    return this.prisma.laboratoryAssignment.createMany({ data, skipDuplicates: true });
   }
 
   update(id: string, data: { isActive?: boolean }) {
